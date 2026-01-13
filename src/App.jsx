@@ -1,8 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainLayout from "./Layouts/MainLayout";
 import Dashboard from "./Pages/Dashboard";
-import Clients from "./pages/Clients";
-import Tasks from "./pages/Tasks";
+import Clients from "./Pages/Clients";
+import Tasks from "./Pages/Tasks";
 import Income from "./Pages/Income";
 import Settings from "./Pages/Settings";
 import Login from "./Pages/Login";
