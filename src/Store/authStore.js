@@ -1,18 +1,19 @@
 import { create } from "zustand";
 
-const useAuthStore = create((set) => ({
-  user: JSON.parse(localStorage.getItem("user")) || null,
+const authStore = create((set) => ({
+  user: JSON.parse(localStorage.getItem("authUser")) || null,
 
-  login: (email) => {
-    const userData = { email };
-    localStorage.setItem("user", JSON.stringify(userData));
-    set({ user: userData });
+  isAuth: !!localStorage.getItem("authUser"),
+
+  login: (user) => {
+    localStorage.setItem("authUser", JSON.stringify(user));
+    set({ user, isAuth: true });
   },
 
   logout: () => {
-    localStorage.removeItem("user");
-    set({ user: null });
+    localStorage.removeItem("authUser");
+    set({ user: null, isAuth: false });
   },
 }));
 
-export default useAuthStore;
+export default authStore;

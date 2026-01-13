@@ -1,7 +1,14 @@
 import { Navigate } from "react-router-dom";
-import useAuthStore from "../Store/authStore";
+import authStore from "../Store/authStore";
 
-export default function ProtectedRoute({ children }) {
-  const user = useAuthStore((state) => state.user);
-  return user ? children : <Navigate to="/login" />;
+export default function ProtectedRoute({ children, role }) {
+  const { user } = authStore();
+
+  if (!user) return <Navigate to="/login" />;
+
+  if (role && user.role !== role) {
+    return <Navigate to="/" />;
+  }
+
+  return children;
 }

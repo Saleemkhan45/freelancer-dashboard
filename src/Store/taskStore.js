@@ -5,7 +5,12 @@ const useTaskStore = create((set) => ({
 
   addTask: (task) =>
     set((state) => {
-      const updated = [...state.tasks, task];
+      const taskWithDate = {
+        ...task,
+        createdAt: new Date().toISOString(),
+      };
+
+      const updated = [...state.tasks, taskWithDate];
       localStorage.setItem("tasks", JSON.stringify(updated));
       return { tasks: updated };
     }),

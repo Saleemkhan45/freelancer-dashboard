@@ -1,124 +1,166 @@
-import { useState } from "react";
+import { motion } from "framer-motion";
 import taskStore from "../../Store/taskStore";
 import clientStore from "../../Store/clientStore";
+import GlassCard from "../GlassCard";
+
+const statusStyles = {
+  pending: "bg-gray-200 text-gray-700",
+  "in-progress": "bg-blue-100 text-blue-700",
+  completed: "bg-green-100 text-green-700",
+};
 
 export default function TaskTable() {
   const { tasks, updateTask, deleteTask } = taskStore();
   const clients = clientStore((state) => state.clients);
 
-  const [filter, setFilter] = useState("all");
-
-  // Get client name by id
   const getClientName = (id) =>
     clients.find((c) => c.id === id)?.name || "Unknown";
 
-  // Update task status
   const updateStatus = (task, status) => {
     updateTask({ ...task, status });
   };
 
-  // Filtered tasks
-  const filteredTasks =
-    filter === "all"
-      ? tasks
-      : tasks.filter((task) => task.status === filter);
-
   return (
-    <div className="bg-white p-4 rounded space-y-4">
-      {/* Task Summary */}
-      <p className="text-sm text-gray-600">
-        Total: {tasks.length} | Completed:{" "}
-        {tasks.filter((t) => t.status === "completed").length}
-      </p>
+    <GlassCard className="w-full overflow-hidden">
+      <h2 className="text-lg font-semibold mb-4 text-gray-900">
+        Tasks
+      </h2>
 
-      {/* Filters */}
-      <div className="space-x-2">
-        {["all", "pending", "in-progress", "completed"].map((status) => (
-          <button
-            key={status}
-            onClick={() => setFilter(status)}
-            className={`px-3 py-1 rounded text-sm ${
-              filter === status
-                ? "bg-blue-500 text-white"
-                : "bg-gray-200"
-            }`}
+      {/* ================= MOBILE VIEW (CARDS) ================= */}
+      <div className="space-y-3 md:hidden">
+        {tasks.map((task) => (
+          <motion.div
+            key={task.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white rounded-xl border p-4 space-y-3"
           >
-            {status}
-          </button>
-        ))}
-      </div>
+            <div>
+              <p className="text-sm text-gray-500">Task</p>
+              <p className="font-medium text-gray-900">
+                {task.title}
+              </p>
+            </div>
 
-      {/* Table */}
-      <table className="w-full text-left border-collapse">
-        <thead>
-          <tr className="border-b">
-            <th className="py-2">Task</th>
-            <th>Client</th>
-            <th>Hours</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-500">Client</span>
+              <span className="text-gray-700">
+                {getClientName(task.clientId)}
+              </span>
+            </div>
 
-        <tbody>
-          {filteredTasks.map((task) => (
-            <tr key={task.id} className="border-t">
-              <td className="py-2">{task.title}</td>
-              <td>{getClientName(task.clientId)}</td>
-              <td>{task.hours}</td>
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-500">Hours</span>
+              <span className="text-gray-700">{task.hours}</span>
+            </div>
 
-              {/* Status Badge */}
-              <td>
-                <span
-                  className={`px-2 py-1 rounded text-sm ${
-                    task.status === "completed"
-                      ? "bg-green-100 text-green-700"
-                      : task.status === "in-progress"
-                      ? "bg-yellow-100 text-yellow-700"
-                      : "bg-gray-100 text-gray-700"
-                  }`}
-                >
-                  {task.status}
-                </span>
-              </td>
+            <div className="flex items-center justify-between">
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-medium ${statusStyles[task.status]}`}
+              >
+                {task.status}
+              </span>
 
-              {/* Actions */}
-              <td className="space-x-2">
+              <div className="flex gap-3 text-sm">
                 <button
-                  disabled={task.status !== "pending"}
                   onClick={() => updateStatus(task, "in-progress")}
-                  className="text-blue-500 disabled:opacity-40"
+                  className="text-blue-600"
                 >
                   Start
                 </button>
-
                 <button
-                  disabled={task.status === "completed"}
                   onClick={() => updateStatus(task, "completed")}
-                  className="text-green-500 disabled:opacity-40"
+                  className="text-green-600"
                 >
-                  Complete
+                  Done
                 </button>
-
                 <button
                   onClick={() => deleteTask(task.id)}
                   className="text-red-500"
                 >
                   Delete
                 </button>
-              </td>
-            </tr>
-          ))}
+              </div>
+            </div>
+          </motion.div>
+        ))}
 
-          {filteredTasks.length === 0 && (
-            <tr>
-              <td colSpan="5" className="text-center py-4 text-gray-500">
-                No tasks found
-              </td>
+        {tasks.length === 0 && (
+          <p className="text-center text-gray-500 py-6">
+            No tasks yet
+          </p>
+        )}
+      </div>
+
+      {/* ================= DESKTOP VIEW (TABLE) ================= */}
+      <div className="hidden md:block">
+        <table className="w-full">
+          <thead className="bg-white/60 backdrop-blur border-b">
+            <tr className="text-gray-600 text-sm">
+              <th className="py-3 px-2 text-left">Task</th>
+              <th className="py-3 px-2 text-left">Client</th>
+              <th className="py-3 px-2">Hours</th>
+              <th className="py-3 px-2">Status</th>
+              <th className="py-3 px-2 text-right">Actions</th>
             </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+
+          <tbody>
+            {tasks.map((task) => (
+              <motion.tr
+                key={task.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="border-b last:border-none hover:bg-white/40"
+              >
+                <td className="py-3 px-2 font-medium">
+                  {task.title}
+                </td>
+                <td className="py-3 px-2 text-gray-600">
+                  {getClientName(task.clientId)}
+                </td>
+                <td className="py-3 px-2 text-center">
+                  {task.hours}
+                </td>
+                <td className="py-3 px-2 text-center">
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-medium ${statusStyles[task.status]}`}
+                  >
+                    {task.status}
+                  </span>
+                </td>
+                <td className="py-3 px-2 text-right space-x-3">
+                  <button
+                    onClick={() => updateStatus(task, "in-progress")}
+                    className="text-blue-600 hover:underline"
+                  >
+                    Start
+                  </button>
+                  <button
+                    onClick={() => updateStatus(task, "completed")}
+                    className="text-green-600 hover:underline"
+                  >
+                    Done
+                  </button>
+                  <button
+                    onClick={() => deleteTask(task.id)}
+                    className="text-red-500 hover:underline"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </motion.tr>
+            ))}
+          </tbody>
+        </table>
+
+        {tasks.length === 0 && (
+          <p className="text-center text-gray-500 py-8">
+            No tasks yet
+          </p>
+        )}
+      </div>
+    </GlassCard>
   );
 }

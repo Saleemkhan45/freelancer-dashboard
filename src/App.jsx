@@ -1,19 +1,23 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
-import Dashboard from "./pages/Dashboard";
+import Dashboard from "./Pages/Dashboard";
 import Clients from "./pages/Clients";
 import Tasks from "./pages/Tasks";
 import Income from "./Pages/Income";
-import Settings from "./pages/Settings";
+import Settings from "./Pages/Settings";
 import Login from "./Pages/Login";
+import Register from "./Pages/Register";
 import ProtectedRoute from "./Components/ProtectedRoute";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Public Routes */}
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
+        {/* Protected Routes */}
         <Route
           element={
             <ProtectedRoute>
